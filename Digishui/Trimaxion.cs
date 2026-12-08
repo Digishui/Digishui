@@ -20,24 +20,27 @@ namespace Digishui
     private HttpWebResponse HttpWebResponse { get; set; } = null;
     private Encoding ResponseEncoding { get; set; } = null;
     private string ResponseContentCache { get; set; } = string.Empty;
+    private Uri ProxyServerUri { get; set; } = null;
 
     //-------------------------------------------------------------------------------------------------------------------------
-    public Trimaxion() 
+    public Trimaxion(Uri proxyServerUri = null) 
     {
       CookieContainer = new CookieContainer();
+      ProxyServerUri = proxyServerUri;
     }
 
     //-------------------------------------------------------------------------------------------------------------------------
-    public Trimaxion(CookieContainer cookieContainer, Uri referer)
+    public Trimaxion(CookieContainer cookieContainer, Uri referer, Uri proxyServerUri = null)
     {
       CookieContainer = cookieContainer;
       CurrentUri = referer;
+      ProxyServerUri = proxyServerUri;
     }
 
     //-------------------------------------------------------------------------------------------------------------------------
     public async Task OptionsAsync(Uri uri)
     {
-      HttpWebResponse = await uri.WebRequestOptionsAsync(CookieContainer, CurrentUri);
+      HttpWebResponse = await uri.WebRequestOptionsAsync(CookieContainer, CurrentUri, proxyServerUri: ProxyServerUri);
       await ProcessResponse();
     }
 
@@ -46,7 +49,7 @@ namespace Digishui
     {
       ProcessRequestHeaders(uri, requestHeaders);
 
-      HttpWebResponse = await uri.WebRequestOptionsAsync(CookieContainer, requestHeaders, CurrentUri);
+      HttpWebResponse = await uri.WebRequestOptionsAsync(CookieContainer, requestHeaders, CurrentUri, proxyServerUri: ProxyServerUri);
       await ProcessResponse();
     }
 
@@ -55,14 +58,14 @@ namespace Digishui
     {
       ProcessRequestHeaders(uri, requestHeaders, cookieContainer);
 
-      HttpWebResponse = await uri.WebRequestOptionsAsync(CookieContainer, requestHeaders, CurrentUri);
+      HttpWebResponse = await uri.WebRequestOptionsAsync(CookieContainer, requestHeaders, CurrentUri, proxyServerUri: ProxyServerUri);
       await ProcessResponse();
     }
 
     //-------------------------------------------------------------------------------------------------------------------------
     public async Task GetAsync(Uri uri)
     {
-      HttpWebResponse = await uri.WebRequestGetAsync(CookieContainer, CurrentUri);
+      HttpWebResponse = await uri.WebRequestGetAsync(CookieContainer, CurrentUri, proxyServerUri: ProxyServerUri);
       await ProcessResponse();
     }
 
@@ -71,7 +74,7 @@ namespace Digishui
     {
       ProcessRequestHeaders(uri, requestHeaders);
 
-      HttpWebResponse = await uri.WebRequestGetAsync(CookieContainer, requestHeaders, CurrentUri);
+      HttpWebResponse = await uri.WebRequestGetAsync(CookieContainer, requestHeaders, CurrentUri, proxyServerUri: ProxyServerUri);
       await ProcessResponse();
     }
 
@@ -80,14 +83,14 @@ namespace Digishui
     {
       ProcessRequestHeaders(uri, requestHeaders, cookieContainer);
 
-      HttpWebResponse = await uri.WebRequestGetAsync(CookieContainer, requestHeaders, CurrentUri);
+      HttpWebResponse = await uri.WebRequestGetAsync(CookieContainer, requestHeaders, CurrentUri, proxyServerUri: ProxyServerUri);
       await ProcessResponse();
     }
 
     //-------------------------------------------------------------------------------------------------------------------------
     public async Task PostAsync(Uri uri, NameValueCollection formData)
     {
-      HttpWebResponse = await uri.WebRequestPostAsync(CookieContainer, formData, CurrentUri);
+      HttpWebResponse = await uri.WebRequestPostAsync(CookieContainer, formData, CurrentUri, proxyServerUri: ProxyServerUri);
       await ProcessResponse();
     }
 
@@ -96,7 +99,7 @@ namespace Digishui
     {
       ProcessRequestHeaders(uri, requestHeaders);
 
-      HttpWebResponse = await uri.WebRequestPostAsync(CookieContainer, requestHeaders, formData, CurrentUri);
+      HttpWebResponse = await uri.WebRequestPostAsync(CookieContainer, requestHeaders, formData, CurrentUri, proxyServerUri: ProxyServerUri);
       await ProcessResponse();
     }
 
@@ -105,14 +108,14 @@ namespace Digishui
     {
       ProcessRequestHeaders(uri, requestHeaders, cookieContainer);
 
-      HttpWebResponse = await uri.WebRequestPostAsync(CookieContainer, requestHeaders, formData, CurrentUri);
+      HttpWebResponse = await uri.WebRequestPostAsync(CookieContainer, requestHeaders, formData, CurrentUri, proxyServerUri: ProxyServerUri);
       await ProcessResponse();
     }
 
     //-------------------------------------------------------------------------------------------------------------------------
     public async Task PostAsync(Uri uri, NameValueCollection formData, List<FormFile> formFiles)
     {
-      HttpWebResponse = await uri.WebRequestPostAsync(CookieContainer, formData, formFiles, CurrentUri);
+      HttpWebResponse = await uri.WebRequestPostAsync(CookieContainer, formData, formFiles, CurrentUri, proxyServerUri: ProxyServerUri);
       await ProcessResponse();
     }
 
@@ -121,7 +124,7 @@ namespace Digishui
     {
       ProcessRequestHeaders(uri, requestHeaders);
 
-      HttpWebResponse = await uri.WebRequestPostAsync(CookieContainer, requestHeaders, formData, formFiles, CurrentUri);
+      HttpWebResponse = await uri.WebRequestPostAsync(CookieContainer, requestHeaders, formData, formFiles, CurrentUri, proxyServerUri: ProxyServerUri);
       await ProcessResponse();
     }
 
@@ -130,7 +133,7 @@ namespace Digishui
     {
       ProcessRequestHeaders(uri, requestHeaders, cookieContainer);
 
-      HttpWebResponse = await uri.WebRequestPostAsync(CookieContainer, requestHeaders, formData, formFiles, CurrentUri);
+      HttpWebResponse = await uri.WebRequestPostAsync(CookieContainer, requestHeaders, formData, formFiles, CurrentUri, proxyServerUri: ProxyServerUri);
       await ProcessResponse();
     }
 

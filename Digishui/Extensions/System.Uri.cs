@@ -15,11 +15,29 @@ namespace Digishui.Extensions
                                                 CookieContainer cookieContainer,
                                                 Dictionary<string, string> requestHeaders,
                                                 Uri refererUri = null,
-                                                bool ignoreCertificateValidationErrors = false)
+                                                bool ignoreCertificateValidationErrors = false,
+                                                Uri proxyServerUri = null)
     {
       HttpWebRequest httpWebRequest = WebRequest.CreateHttp(uri);
 
       if (ignoreCertificateValidationErrors == true) { httpWebRequest.ServerCertificateValidationCallback += (sender, certificate, chain, sslPolicyErrors) => { return true; }; }
+
+      if (proxyServerUri != null) 
+      {
+        UriBuilder uriBuilder = new UriBuilder(proxyServerUri);
+        uriBuilder.UserName = string.Empty;
+        uriBuilder.Password = string.Empty;
+        string proxyUrl = uriBuilder.ToString();
+
+        string[] credentials = proxyServerUri.UserInfo?.Split(':');
+        string proxyUsername = credentials?[0];
+        string proxyPassword = ((credentials?.Length ?? 0) > 1) ? credentials?[1] : null;
+
+        WebProxy webProxy = new(proxyUrl) { BypassProxyOnLocal = true };
+        if (!string.IsNullOrEmpty(proxyUsername)) { webProxy.Credentials = new NetworkCredential(proxyUsername, proxyPassword); }
+
+        httpWebRequest.Proxy = webProxy;
+      }
 
       httpWebRequest.CookieContainer = cookieContainer;
 
@@ -31,7 +49,7 @@ namespace Digishui.Extensions
 
       if (requestHeaders.ContainsKey("User-Agent") == false)
       {
-        httpWebRequest.UserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:145.0) Gecko/20100101 Firefox/145.0";
+        httpWebRequest.UserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:153.0) Gecko/20100101 Firefox/153.0";
       }
       else
       {
@@ -43,7 +61,7 @@ namespace Digishui.Extensions
       if (requestHeaders.ContainsKey("Cache-Control") == false) { requestHeaders.Add("Cache-Control", "no-cache"); }
       if (requestHeaders.ContainsKey("Connection") == false) { requestHeaders.Add("Connection", "keep-alive"); }
       if (requestHeaders.ContainsKey("Accept") == false) { requestHeaders.Add("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"); }
-      if (requestHeaders.ContainsKey("Accept-Language") == false) { requestHeaders.Add("Accept-Language", "en-US,en;q=0.5"); }
+      if (requestHeaders.ContainsKey("Accept-Language") == false) { requestHeaders.Add("Accept-Language", "en-US,en;q=0.9"); }
 
       foreach (KeyValuePair<string, string> header in requestHeaders)
       {
@@ -59,14 +77,18 @@ namespace Digishui.Extensions
     //-------------------------------------------------------------------------------------------------------------------------
     public static async Task<HttpWebResponse> WebRequestOptionsAsync(this Uri uri,
                                                                      CookieContainer cookieContainer,
-                                                                     Uri refererUri = null)
+                                                                     Uri refererUri = null,
+                                                                     bool ignoreCertificateValidationErrors = false,
+                                                                     Uri proxyServerUri = null)
     {
       return await WebRequestOptionsAsync
       (
         uri,
         cookieContainer,
         [],
-        refererUri
+        refererUri,
+        ignoreCertificateValidationErrors,
+        proxyServerUri
       );
     }
 
@@ -74,9 +96,11 @@ namespace Digishui.Extensions
     public static async Task<HttpWebResponse> WebRequestOptionsAsync(this Uri uri,
                                                                      CookieContainer cookieContainer,
                                                                      Dictionary<string, string> requestHeaders,
-                                                                     Uri refererUri = null)
+                                                                     Uri refererUri = null,
+                                                                     bool ignoreCertificateValidationErrors = false,
+                                                                     Uri proxyServerUri = null)
     {
-      HttpWebRequest httpWebRequest = CreateRequest(uri, cookieContainer, requestHeaders, refererUri);
+      HttpWebRequest httpWebRequest = CreateRequest(uri, cookieContainer, requestHeaders, refererUri, ignoreCertificateValidationErrors, proxyServerUri);
       HttpWebResponse httpWebResponse = await httpWebRequest.OptionsAsync();
       return httpWebResponse;
     }
@@ -84,14 +108,18 @@ namespace Digishui.Extensions
     //-------------------------------------------------------------------------------------------------------------------------
     public static async Task<HttpWebResponse> WebRequestGetAsync(this Uri uri,
                                                                  CookieContainer cookieContainer,
-                                                                 Uri refererUri = null)
+                                                                 Uri refererUri = null,
+                                                                 bool ignoreCertificateValidationErrors = false,
+                                                                 Uri proxyServerUri = null)
     {
       return await WebRequestGetAsync
       (
         uri,
         cookieContainer,
         [],
-        refererUri
+        refererUri,
+        ignoreCertificateValidationErrors,
+        proxyServerUri
       );
     }
 
@@ -99,9 +127,11 @@ namespace Digishui.Extensions
     public static async Task<HttpWebResponse> WebRequestGetAsync(this Uri uri,
                                                                  CookieContainer cookieContainer,
                                                                  Dictionary<string, string> requestHeaders,
-                                                                 Uri refererUri = null)
+                                                                 Uri refererUri = null,
+                                                                 bool ignoreCertificateValidationErrors = false,
+                                                                 Uri proxyServerUri = null)
     {
-      HttpWebRequest httpWebRequest = CreateRequest(uri, cookieContainer, requestHeaders, refererUri);
+      HttpWebRequest httpWebRequest = CreateRequest(uri, cookieContainer, requestHeaders, refererUri, ignoreCertificateValidationErrors, proxyServerUri);
       HttpWebResponse httpWebResponse = await httpWebRequest.GetAsync();
       return httpWebResponse;
     }
@@ -110,7 +140,9 @@ namespace Digishui.Extensions
     public static async Task<HttpWebResponse> WebRequestPostAsync(this Uri uri,
                                                                   CookieContainer cookieContainer,
                                                                   NameValueCollection formData,
-                                                                  Uri refererUri = null)
+                                                                  Uri refererUri = null,
+                                                                  bool ignoreCertificateValidationErrors = false,
+                                                                  Uri proxyServerUri = null)
     {
       return await WebRequestPostAsync
       (
@@ -118,7 +150,9 @@ namespace Digishui.Extensions
         cookieContainer,
         [],
         formData,
-        refererUri
+        refererUri,
+        ignoreCertificateValidationErrors,
+        proxyServerUri
       );
     }
 
@@ -127,9 +161,11 @@ namespace Digishui.Extensions
                                                                   CookieContainer cookieContainer,
                                                                   Dictionary<string, string> requestHeaders,
                                                                   NameValueCollection formData,
-                                                                  Uri refererUri = null)
+                                                                  Uri refererUri = null,
+                                                                  bool ignoreCertificateValidationErrors = false,
+                                                                  Uri proxyServerUri = null)
     {
-      HttpWebRequest httpWebRequest = CreateRequest(uri, cookieContainer, requestHeaders, refererUri);
+      HttpWebRequest httpWebRequest = CreateRequest(uri, cookieContainer, requestHeaders, refererUri, ignoreCertificateValidationErrors, proxyServerUri);
       HttpWebResponse httpWebResponse = await httpWebRequest.PostAsync(formData);
       return httpWebResponse;
     }
@@ -139,7 +175,9 @@ namespace Digishui.Extensions
                                                                   CookieContainer cookieContainer,
                                                                   NameValueCollection formData,
                                                                   List<FormFile> formFiles,
-                                                                  Uri refererUri = null)
+                                                                  Uri refererUri = null,
+                                                                  bool ignoreCertificateValidationErrors = false,
+                                                                  Uri proxyServerUri = null)
     {
       return await WebRequestPostAsync
       (
@@ -148,7 +186,9 @@ namespace Digishui.Extensions
         [],
         formData,
         formFiles,
-        refererUri
+        refererUri,
+        ignoreCertificateValidationErrors,
+        proxyServerUri
       );
     }
 
@@ -161,11 +201,13 @@ namespace Digishui.Extensions
                                                                   Dictionary<string, string> requestHeaders,
                                                                   NameValueCollection formData,
                                                                   List<FormFile> formFiles,
-                                                                  Uri refererUri = null)
+                                                                  Uri refererUri = null,
+                                                                  bool ignoreCertificateValidationErrors = false,
+                                                                  Uri proxyServerUri = null)
     {
       string boundary = "----------------------------" + DateTime.Now.Ticks.ToString("x");
 
-      HttpWebRequest httpWebRequest = CreateRequest(uri, cookieContainer, requestHeaders, refererUri);
+      HttpWebRequest httpWebRequest = CreateRequest(uri, cookieContainer, requestHeaders, refererUri, ignoreCertificateValidationErrors, proxyServerUri);
       httpWebRequest.ContentType = $"multipart/form-data; boundary={boundary}";
       httpWebRequest.Method = "POST";
       httpWebRequest.KeepAlive = true;
